@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ARIA & DAHEH ULTIMATE 2026</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta name="theme-color" content="#00d2ff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --aria-color: #00d2ff; --daheh-color: #2ecc71;
+            --aria-glow: 0 0 20px #00d2ff, 0 0 40px #00d2ff66;
+            --daheh-glow: 0 0 20px #2ecc71, 0 0 40px #2ecc7166;
+            --bg-dark: #020202;
+        }
+
+        body, html { 
+            margin: 0; padding: 0; font-family: 'Cairo', sans-serif; 
+            background: var(--bg-dark); color: white; height: 100vh; overflow: hidden;
+        }
+
+        #energy-bg { position: fixed; inset: 0; z-index: -1; }
+
+        #sand-overlay {
+            position: fixed; inset: 0; background: #000; z-index: 30000;
+            display: flex; justify-content: center; align-items: center;
+            transition: 1.5s ease;
+        }
+        .sand-text {
+            font-family: 'Orbitron'; font-size: 5rem; color: var(--aria-color);
+            text-shadow: var(--aria-glow); animation: sand-gather 2.5s forwards;
+        }
+        @keyframes sand-gather {
+            0% { opacity: 0; letter-spacing: 30px; filter: blur(15px); transform: scale(0.5); }
+            100% { opacity: 1; letter-spacing: 5px; filter: blur(0); transform: scale(1); }
+        }
+
+        .vortex { animation: vortex-out 0.8s forwards; }
+        @keyframes vortex-out { 
+            0% { transform: rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: rotate(720deg) scale(0); opacity: 0; }
+        }
+
+        .shake { animation: shake-ui 0.3s both; }
+        @keyframes shake-ui {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            25% { transform: translate3d(-4px, 0, 0); }
+            75% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .collapse-anim { animation: collapse-chat 0.7s forwards cubic-bezier(0.7, -0.3, 0.3, 1); }
+        @keyframes collapse-chat {
+            0% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
+            40% { transform: scale(1.05) translateY(-20px) rotate(-2deg); filter: blur(2px); }
+            100% { transform: scale(0.5) translateY(300px) rotate(10deg); opacity: 0; filter: blur(20px); }
+        }
+
+        .floating-ui {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            border-radius: 30px;
+            box-shadow: var(--aria-glow);
+        }
+
+        #chat-window {
+            height: 72vh; overflow-y: auto; padding: 20px;
+            display: flex; flex-direction: column; gap: 15px;
+            scroll-behavior: smooth; margin-top: 10px; padding-bottom: 100px;
+        }
+
+        .msg {
+            padding: 15px 20px; border-radius: 20px; max-width: 85%;
+            animation: msg-appear 0.4s ease forwards;
+            line-height: 1.6; position: relative;
+        }
+        @keyframes msg-appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-msg { align-self: flex-start; background: rgba(0, 210, 255, 0.1); border-right: 4px solid var(--aria-color); }
+        .bot-msg { align-self: flex-end; background: rgba(46, 204, 113, 0.1); border-left: 4px solid var(--daheh-color); }
+
+        .code-block {
+            background: #121212; border: 1px solid #333; border-radius: 12px;
+            margin: 12px 0; direction: ltr; text-align: left; overflow: hidden;
+        }
+        .code-header {
+            background: #252525; padding: 8px 15px; font-size: 13px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #333; font-family: 'Orbitron';
+        }
+        pre { padding: 15px; margin: 0; overflow-x: auto; color: #00ff88; font-family: 'Courier New', monospace; }
+        .copy-btn { 
+            background: var(--aria-color); border: none; border-radius: 6px; 
+            padding: 4px 10px; cursor: pointer; color: #000; font-weight: bold; font-size: 11px;
+        }
+
+        .chat-img { max-width: 250px; border-radius: 15px; border: 2px solid var(--aria-color); margin-top: 8px; box-shadow: var(--aria-glow); }
+
+        .input-area {
+            position: fixed; bottom: 25px; left: 5%; width: 90%;
+            padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        input[type="text"], #img-prompt { flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 1.1rem; }
+        .btn-icon { background: none; border: none; font-size: 24px; cursor: pointer; color: white; transition: 0.3s; }
+        .btn-icon:hover { transform: scale(1.1); }
+
+        #voice-orb {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 150px; height: 150px; border-radius: 50%;
+            z-index: 20000; display: none; animation: orb-pulse 1.2s infinite ease-in-out;
+            background: radial-gradient(circle, var(--aria-color) 0%, transparent 70%);
+            box-shadow: var(--aria-glow);
+        }
+        @keyframes orb-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; } 50% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.2; } }
+
+        #image-editor { position: fixed; inset: 0; background: #000; z-index: 40000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        canvas#editCanvas { max-width: 90%; max-height: 50%; border-radius: 15px; border: 2px solid var(--aria-color); margin-bottom: 20px; }
+        
+        #img-prompt-container { width: 90%; max-width: 400px; border-radius: 20px; padding: 10px 20px; }
+
+        #voice-immersive {
+            position: fixed; inset: 0; background: #000; z-index: 50000;
+            display: none; justify-content: center; align-items: center; overflow: hidden;
+        }
+        #matrix-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 50001; }
+        .electric-core {
+            width: 120px; height: 120px; border-radius: 50%; z-index: 50002;
+            box-shadow: 0 0 60px currentColor, inset 0 0 40px currentColor;
+            background: currentColor; filter: brightness(1.5);
+            animation: core-shock 0.3s infinite alternate;
+        }
+        @keyframes core-shock {
+            0% { transform: scale(1) rotate(0deg); filter: brightness(1.2); }
+            100% { transform: scale(1.3) rotate(15deg); filter: brightness(2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sand-overlay"><div class="sand-text">ARIA</div></div>
+    <div id="voice-orb"></div>
+    <canvas id="energy-bg"></canvas>
+
+    <div id="voice-immersive">
+        <canvas id="matrix-canvas"></canvas>
+        <div id="immersive-core" class="electric-core"></div>
+        <div style="position: absolute; bottom: 15%; z-index: 50003; color: white; font-family: 'Cairo'; font-size: 1.5rem; text-shadow: 0 0 10px white;">جاري الاستماع...</div>
+    </div>
+
+    <div id="app-ui" style="display:flex; flex-direction:column; height:100vh;">
+        <header style="padding:20px; display:flex; justify-content:space-between; align-items:center;">
+            <div id="status-glow" class="floating-ui" style="padding:10px 25px; font-family:'Orbitron'; font-weight:900; color:var(--aria-color);">ARIA PRO 2026</div>
+            <div style="display:flex; gap:15px;">
+                <button onclick="toggleAudioOutput()" class="btn-icon" id="audio-toggle">🔊</button>
+                <button onclick="switchMode('aria')" class="btn-icon">💠</button>
+                <button onclick="switchMode('daheh')" class="btn-icon">🧪</button>
+            </div>
+        </header>
+
+        <div id="chat-window"></div>
+
+        <div class="input-area floating-ui">
+            <button onclick="document.getElementById('img-upload').click()" class="btn-icon">🖼️</button>
+            <input type="file" id="img-upload" hidden accept="image/*" onchange="startEditor(this)">
+            <input type="text" id="user-input" placeholder="اكتب شيئاً مدهشاً..." onkeydown="if(event.key==='Enter') { event.preventDefault(); handleSend(); }">
+            <button onclick="toggleVoice()" class="btn-icon" id="mic-btn">🎙️</button>
+            <button onclick="handleSend()" class="btn-icon" style="color:var(--aria-color);">🚀</button>
+        </div>
+    </div>
+
+    <div id="image-editor">
+        <h2 style="font-family:'Orbitron'; color:var(--aria-color); margin-bottom: 20px;">IMAGE PREVIEW</h2>
+        <canvas id="editCanvas"></canvas>
+        <div id="img-prompt-container" class="floating-ui" style="display: flex; gap: 10px;">
+            <input type="text" id="img-prompt" placeholder="ماذا تريدني أن أفعل بالصورة؟ (شرح، حل تقييم...)" onkeydown="if(event.key==='Enter') { event.preventDefault(); sendEditedImage(); }">
+        </div>
+        <div style="display:flex; gap:20px; margin-top:20px;">
+            <button onclick="cancelEdit()" class="floating-ui" style="padding:12px 40px; color:#ff4757; border-color:#ff4757;">إلغاء</button>
+            <button onclick="sendEditedImage()" class="floating-ui" style="padding:12px 40px; background:var(--aria-color); color:#000; font-weight:bold;">إرسال للتحليل</button>
+        </div>
+    </div>
+
+    <script>
+        const GEMINI_API_KEY = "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";
+        const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+        let currentMode = 'aria';
+        let isProcessing = false;
+        let audioEnabled = true;
+        let recognition;
+        let lastImageBase64 = null;
+        let matrixInterval;
+        let currentAudio = null;
+
+        // فك حظر الصوت وإعداد السياق
+        document.addEventListener('touchstart', function unlock() {
+            const silent = new Audio();
+            silent.play().catch(()=>{});
+            document.removeEventListener('touchstart', unlock);
+        }, {once: true});
+
+        document.addEventListener('mousedown', function unlockPC() {
+            const silent = new Audio();
+            silent.play().catch(()=>{});
+            document.removeEventListener('mousedown', unlockPC);
+        }, {once: true});
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+            });
+        }
+
+        let lastShakeX = 0, lastShakeY = 0, lastShakeZ = 0, lastShakeTime = 0;
+        window.addEventListener('devicemotion', (event) => {
+            const acc = event.accelerationIncludingGravity;
+            if (!acc || typeof acc.x !== 'number') return;
+            let currentTime = Date.now();
+            if ((currentTime - lastShakeTime) > 1000) {
+                let diffX = Math.abs(acc.x - lastShakeX);
+                let diffY = Math.abs(acc.y - lastShakeY);
+                let diffZ = Math.abs(acc.z - lastShakeZ);
+                if (diffX + diffY + diffZ > 35) {
+                    clearChatWithAnimation();
+                    lastShakeTime = currentTime;
+                }
+            }
+            lastShakeX = acc.x; lastShakeY = acc.y; lastShakeZ = acc.z;
+        });
+
+        function clearChatWithAnimation() {
+            const win = document.getElementById('chat-window');
+            if(win.innerHTML === "") return;
+            triggerHaptic();
+            win.classList.add('collapse-anim');
+            setTimeout(() => {
+                win.innerHTML = "";
+                win.classList.remove('collapse-anim');
+                sendWelcome();
+            }, 800);
+        }
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.onstart = () => { 
+                document.getElementById('mic-btn').style.color = "#ff4757"; 
+                startImmersiveVoice();
+            };
+            recognition.onend = () => { 
+                document.getElementById('mic-btn').style.color = "white"; 
+                stopImmersiveVoice();
+            };
+            recognition.onresult = (e) => { 
+                document.getElementById('user-input').value = e.results[0][0].transcript; 
+                handleSend(); 
+            };
+        }
+
+        function startImmersiveVoice() {
+            triggerHaptic();
+            document.getElementById('app-ui').style.display = 'none';
+            const vi = document.getElementById('voice-immersive');
+            vi.style.display = 'flex';
+            document.getElementById('immersive-core').style.color = currentMode === 'aria' ? 'var(--aria-color)' : 'var(--daheh-color)';
+            const c = document.getElementById('matrix-canvas');
+            const ctx = c.getContext('2d');
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            const letters = "01010101010101<>{}[]!@#$%^&*ARIA_DAHEH".split("");
+            const fontSize = 16;
+            const columns = c.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+            matrixInterval = setInterval(() => {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.fillStyle = currentMode === 'aria' ? "#00d2ff" : "#2ecc71";
+                ctx.font = fontSize + "px monospace";
+                for (let i = 0; i < drops.length; i++) {
+                    const text = letters[Math.floor(Math.random() * letters.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > c.height && Math.random() > 0.95) drops[i] = 0;
+                    drops[i]++;
+                }
+            }, 33);
+        }
+
+        function stopImmersiveVoice() {
+            clearInterval(matrixInterval);
+            document.getElementById('voice-immersive').style.display = 'none';
+            document.getElementById('app-ui').style.display = 'flex';
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('sand-overlay').style.opacity = '0';
+                setTimeout(() => { document.getElementById('sand-overlay').remove(); sendWelcome(); }, 1000);
+            }, 2500);
+            initEnergyBg();
+        };
+
+        function sendWelcome() {
+            const m = currentMode === 'aria' ? "نظام ARIA PRO 2026 جاهز للأوامر." : "يا أهلاً يا دحيح! منهج 2026 جاهز عندي بالكامل. قولي اسم الصفحة أو عنوان الدرس وعاوزني أشرحه ولا أعملك عليه أسئلة؟";
+            addMessage(m, 'bot');
+            speak(m);
+        }
+
+        function addMessage(content, side, isImage = false) {
+            const win = document.getElementById('chat-window');
+            const div = document.createElement('div');
+            div.className = `msg ${side}-msg`;
+            if (isImage) {
+                const img = document.createElement('img');
+                img.src = content;
+                img.className = 'chat-img';
+                div.appendChild(img);
+            } else {
+                const parts = content.split(/```/);
+                parts.forEach((part, index) => {
+                    if (index % 2 === 1) {
+                        const codeBlock = document.createElement('div');
+                        codeBlock.className = 'code-block';
+                        const codeText = part.trim();
+                        codeBlock.innerHTML = `<div class="code-header"><span>SOURCE CODE</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div><pre><code>${codeText}</code></pre>`;
+                        div.appendChild(codeBlock);
+                    } else if (part.trim()) {
+                        const span = document.createElement('span');
+                        span.innerText = part;
+                        div.appendChild(span);
+                    }
+                });
+            }
+            win.appendChild(div);
+            win.scrollTop = win.scrollHeight;
+        }
+
+        async function processAI(query, image = null) {
+            isProcessing = true;
+            if(currentAudio) currentAudio.pause(); 
+            const win = document.getElementById('chat-window');
+            const loader = document.createElement('div');
+            loader.className = 'msg bot-msg';
+            loader.innerText = currentMode === 'aria' ? "... جاري التفكير والبحث" : "... الدحيح بيفتح الكتب وبيجهزلك الرد";
+            win.appendChild(loader);
+            win.scrollTop = win.scrollHeight;
+            const system = currentMode === 'aria' 
+                ? "أنت ARIA، ذكاء فائق، ردودك تقنية مذهلة ودقيقة." 
+                : "أنت الدحيح، خبير منهج الصف الأول الثانوي 2026 في مصر. لديك المعرفة الكاملة بكتب (العلوم المتكاملة، التاريخ، الفلسفة والمنطق، اللغة العربية، واللغة الإنجليزية) لعام 2026. أسلوبك هو أسلوب أحمد الغندور (مرح، ساخر، بسيط، وعلمي جداً). إذا سألك المستخدم عن درس، ابحث في المنهج وقدم إجابة نموذجية ثم اشرحها بأسلوبك. إذا طلب أسئلة، قم بتوليد أسئلة اختيار من متعدد على الدرس المذكور.";
+            try {
+                const messages = [{ role: "system", content: system }];
+                if (image) {
+                    messages.push({
+                        role: "user",
+                        content: [{ type: "text", text: query }, { type: "image_url", image_url: { url: image } }]
+                    });
+                } else {
+                    messages.push({ role: "user", content: query });
+                }
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${GEMINI_API_KEY}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: "google/gemini-2.0-flash-001", messages })
+                });
+                const data = await response.json();
+                const aiText = data.choices[0].message.content;
+                loader.remove();
+                addMessage(aiText, 'bot');
+                speak(aiText);
+                triggerHaptic();
+            } catch (e) { loader.innerText = "فشل الاتصال: " + e.message; } finally { isProcessing = false; }
+        }
+
+        function handleSend() {
+            const input = document.getElementById('user-input');
+            const val = input.value.trim();
+            if (!val || isProcessing) return;
+            input.value = ""; 
+            addMessage(val, 'user');
+            processAI(val);
+        }
+
+        function startEditor(input) {
+            if (!input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    document.getElementById('image-editor').style.display = 'flex';
+                    const canvas = document.getElementById('editCanvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width; canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    lastImageBase64 = e.target.result;
+                    document.getElementById('img-prompt').focus();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function sendEditedImage() {
+            if (!lastImageBase64 || isProcessing) return;
+            let promptText = document.getElementById('img-prompt').value.trim() || (currentMode === 'daheh' ? "حل هذا التقييم واشرحه لي بناءً على منهج 2026." : "اشرح ما تراه في هذه الصورة بذكاء.");
+            addMessage(promptText, 'user');
+            addMessage(lastImageBase64, 'user', true);
+            document.getElementById('image-editor').style.display = 'none';
+            processAI(promptText, lastImageBase64);
+            lastImageBase64 = null;
+        }
+
+        function cancelEdit() { document.getElementById('image-editor').style.display = 'none'; lastImageBase64 = null; }
+
+        function copyCode(btn) {
+            navigator.clipboard.writeText(btn.parentElement.nextElementSibling.innerText);
+            btn.innerText = "DONE!";
+            setTimeout(() => btn.innerText = "COPY", 2000);
+        }
+
+        function toggleAudioOutput() { audioEnabled = !audioEnabled; document.getElementById('audio-toggle').innerText = audioEnabled ? "🔊" : "🔇"; if(!audioEnabled && currentAudio) currentAudio.pause(); }
+        function toggleVoice() { recognition && recognition.start(); }
+        function showOrb(s) { document.getElementById('voice-orb').style.display = s ? 'block' : 'none'; }
+        
+        function speak(text) {
+            if (!audioEnabled) return;
+            
+            // تنظيف النص بشكل عميق
+            const cleanText = text.replace(/```.*?```/gs, '').replace(/[*_#]/g, '').substring(0, 300); 
+            const encodedText = encodeURIComponent(cleanText);
+            
+            // استخدام رابط جوجل المباشر مع تجاوز القيود
+            const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodedText}&tl=ar&client=tw-ob&ttsspeed=1`;
+            
+            if(currentAudio) {
+                currentAudio.pause();
+                currentAudio.src = "";
+            }
+
+            currentAudio = new Audio(audioUrl);
+            currentAudio.crossOrigin = "anonymous"; // محاولة تجنب مشاكل الاستضافة
+
+            currentAudio.onplay = () => showOrb(true);
+            currentAudio.onended = () => showOrb(false);
+            currentAudio.onerror = (e) => {
+                console.error("Audio Error:", e);
+                showOrb(false);
+            };
+
+            const playPromise = currentAudio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(err => {
+                    console.log("إذن الصوت مفقود - يرجى التفاعل مع الصفحة");
+                    showOrb(false);
+                });
+            }
+        }
+
+        function triggerHaptic() { if (navigator.vibrate) navigator.vibrate([40, 20, 40]); document.getElementById('app-ui').classList.add('shake'); setTimeout(() => document.getElementById('app-ui').classList.remove('shake'), 400); }
+
+        function switchMode(m) {
+            if (currentMode === m || isProcessing) return;
+            document.getElementById('chat-window').classList.add('vortex');
+            setTimeout(() => {
+                currentMode = m;
+                document.getElementById('chat-window').innerHTML = "";
+                document.getElementById('chat-window').classList.remove('vortex');
+                const bar = document.getElementById('status-glow');
+                bar.innerText = m === 'aria' ? 'ARIA PRO 2026' : 'DAHEH LABS';
+                bar.style.color = m === 'aria' ? 'var(--aria-color)' : 'var(--daheh-color)';
+                bar.style.boxShadow = m === 'aria' ? 'var(--aria-glow)' : 'var(--daheh-glow)';
+                sendWelcome();
+            }, 800);
+        }
+
+        function initEnergyBg() {
+            const c = document.getElementById('energy-bg'); const x = c.getContext('2d');
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            let p = Array(40).fill().map(() => ({x: Math.random()*c.width, y: Math.random()*c.height, r: Math.random()*2, s: Math.random()*1}));
+            function d() { 
+                x.clearRect(0,0,c.width,c.height); 
+                x.fillStyle = currentMode === 'aria' ? "#00d2ff22" : "#2ecc7122"; 
+                p.forEach(i => { i.y -= i.s; if(i.y < 0) i.y = c.height; x.beginPath(); x.arc(i.x, i.y, i.r, 0, 7); x.fill(); }); 
+                requestAnimationFrame(d); 
+            } d();
+        }
+    </script>
+</body>
+</html>

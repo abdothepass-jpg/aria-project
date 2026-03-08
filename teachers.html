@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>تواصل مع مدرس - التقييماتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --royal: #007bff; --neon: #00d2ff; --dark: #02050a; --electric: #7df9ff; }
+        
+        body, html { 
+            margin: 0; padding: 0; font-family: 'Cairo'; background: var(--dark); 
+            color: white; height: 100%; overflow-x: hidden; 
+        }
+
+        /* خلفية متحركة قوية */
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* مشهد الانتقال القوي */
+        #intro-wave {
+            position: fixed; inset: 0; background: var(--dark); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            clip-path: circle(150% at 50% 50%); transition: 1.2s cubic-bezier(0.9, 0, 0.1, 1);
+        }
+        .intro-text { font-size: 40px; font-weight: 900; color: var(--electric); text-shadow: 0 0 20px var(--royal); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } }
+
+        .container { padding: 20px; max-width: 500px; margin: auto; padding-top: calc(20px + env(safe-area-inset-top)); }
+
+        h1 { text-align: center; color: var(--electric); font-weight: 900; text-shadow: 0 0 10px rgba(0,210,255,0.5); margin-bottom: 30px; }
+
+        /* بطاقات المدرسين والجروبات */
+        .card {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(125, 249, 255, 0.2);
+            backdrop-filter: blur(15px); border-radius: 25px; padding: 15px 20px; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 15px; cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideUp 0.6s backwards;
+        }
+        .card:active { transform: scale(0.95); background: rgba(0, 210, 255, 0.1); border-color: var(--electric); }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .icon-box { width: 60px; height: 60px; border-radius: 20px; background: linear-gradient(45deg, var(--royal), var(--neon)); display: flex; align-items: center; justify-content: center; font-size: 25px; box-shadow: 0 5px 15px rgba(0,123,255,0.3); }
+
+        .info { flex: 1; text-align: right; }
+        .info h3 { margin: 0; font-size: 18px; color: #fff; }
+        .info p { margin: 5px 0 0; font-size: 13px; color: var(--neon); }
+
+        .wa-icon { color: #25d366; font-size: 24px; }
+
+        .back-home {
+            width: 100%; padding: 15px; border-radius: 15px; border: 1px solid var(--royal);
+            background: transparent; color: white; font-family: 'Cairo'; font-weight: bold;
+            margin-top: 20px; cursor: pointer; transition: 0.3s;
+        }
+        .back-home:hover { background: var(--royal); }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="intro-wave">
+        <div class="intro-text">التقييماتي</div>
+    </div>
+
+    <div class="container">
+        <h1>التواصل المباشر</h1>
+
+        <div class="card" onclick="contactTeacher('201066796621', 'مستر الصاوي')">
+            <div class="icon-box">👨‍🏫</div>
+            <div class="info">
+                <h3>مستر الصاوي</h3>
+                <p>مدرس المادة - متاح للاستفسارات</p>
+            </div>
+            <div class="wa-icon">💬</div>
+        </div>
+
+        <div class="card" onclick="contactTeacher('201066796621', 'مسؤول جروب 1/5')">
+            <div class="icon-box">👥</div>
+            <div class="info">
+                <h3>جروب 1/5</h3>
+                <p>المجموعة الدراسية الخامسة</p>
+            </div>
+            <div class="wa-icon">🔗</div>
+        </div>
+
+        <button class="back-home" onclick="triggerExit()">🏠 العودة للرئيسية</button>
+    </div>
+
+    <script>
+        // --- مشهد الدخول ---
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('intro-wave').style.clipPath = 'circle(0% at 50% 50%)';
+            }, 1500);
+        };
+
+        // --- محرك الخلفية التفاعلية ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function initBg() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            particles = [];
+            for(let i=0; i<50; i++) particles.push({
+                x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+                vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.6
+            });
+        }
+        function drawBg() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(125, 249, 255, 0.4)";
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0 || p.x>canvas.width) p.vx*=-1;
+                if(p.y<0 || p.y>canvas.height) p.vy*=-1;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI*2); ctx.fill();
+                
+                for(let j=i; j<particles.length; j++){
+                    let p2 = particles[j];
+                    let d = Math.hypot(p.x-p2.x, p.y-p2.y);
+                    if(d<100){
+                        ctx.strokeStyle = `rgba(0, 210, 255, ${1 - d/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(drawBg);
+        }
+        initBg(); drawBg(); window.onresize = initBg;
+
+        // --- وظائف التواصل ---
+        function contactTeacher(phone, name) {
+            const student = localStorage.getItem('userName') || "طالب المنصة";
+            const msg = `السلام عليكم يا ${name}، أنا الطالب ${student} من منصة التقييماتي.`;
+            window.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+        }
+
+        function triggerExit() {
+            document.getElementById('intro-wave').style.clipPath = 'circle(150% at 50% 50%)';
+            setTimeout(() => { window.location.href = 'main.html'; }, 800);
+        }
+    </script>
+</body>
+</html>

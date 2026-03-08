@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>مجتمع كيريرو PRO - النبضة الحية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --royal: #007bff; --neon: #00d2ff; --electric: #00f3ff; 
+            --glass: rgba(255, 255, 255, 0.7);
+            --glow: 0 0 15px rgba(0, 210, 255, 0.4);
+            --bg-color: #ffffff;
+            --text-color: #333;
+            --msg-bg: rgba(255, 255, 255, 0.7);
+        }
+
+        /* أنماط الوضع الليلي */
+        [data-theme="dark"] {
+            --bg-color: #0b0e14;
+            --text-color: #f0f0f0;
+            --glass: rgba(20, 25, 35, 0.8);
+            --msg-bg: rgba(30, 35, 45, 0.9);
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; transition: background 0.3s, color 0.3s; }
+
+        body { 
+            margin: 0; font-family: 'Cairo', sans-serif;
+            background: var(--bg-color); color: var(--text-color); padding-bottom: 100px; 
+            overflow-x: hidden; opacity: 0; transform: translateY(20px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s;
+        }
+
+        .show-body { opacity: 1 !important; transform: translateY(0) scale(1) !important; }
+
+        #energy-bg { position: fixed; inset: 0; z-index: -1; background: var(--bg-color); }
+
+        .header {
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+            background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--neon);
+            box-shadow: 0 5px 25px rgba(0,123,255,0.1);
+        }
+
+        .logo-text { font-size: 20px; font-weight: 900; color: var(--royal); text-shadow: var(--glow); }
+
+        .glass-btn {
+            background: var(--glass); border: 1px solid var(--neon);
+            padding: 8px 18px; border-radius: 15px; font-weight: 700;
+            cursor: pointer; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); color: var(--royal);
+            box-shadow: var(--glow);
+        }
+        .glass-btn:active { transform: scale(0.85); box-shadow: 0 0 5px var(--neon); }
+
+        .post-box {
+            width: 92%; margin: 20px auto; background: var(--glass); 
+            backdrop-filter: blur(15px); border-radius: 30px; padding: 20px;
+            border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } }
+
+        textarea {
+            width: 100%; padding: 15px; border: none; border-radius: 20px;
+            background: rgba(150,150,150,0.1); font-family: 'Cairo'; font-weight: 600;
+            outline: none; resize: none; font-size: 16px; border: 1px solid transparent;
+            color: var(--text-color); transition: 0.3s;
+        }
+        textarea:focus { border-color: var(--neon); background: var(--msg-bg); }
+
+        .image-preview-container {
+            width: 100%; margin-top: 15px; border-radius: 20px; overflow: hidden;
+            display: none; border: 2px solid var(--electric); box-shadow: var(--glow);
+        }
+        .image-preview-container img { width: 100%; display: block; }
+
+        .action-row { display: flex; gap: 10px; margin-top: 15px; }
+
+        .send-btn { 
+            flex: 2; background: linear-gradient(45deg, var(--royal), var(--neon));
+            color: white; border: none; padding: 15px; border-radius: 20px;
+            font-weight: 900; cursor: pointer; box-shadow: 0 10px 20px rgba(0,210,255,0.3);
+            transition: 0.3s;
+        }
+
+        /* تعديل ميزة الفيديو للعرض الخارجي */
+        .video-external-btn {
+            position: relative; width: 100%; border-radius: 15px; overflow: hidden;
+            margin-top: 10px; border: 1px solid var(--neon); cursor: pointer;
+            display: block; text-decoration: none;
+        }
+        .video-thumbnail { width: 100%; display: block; filter: brightness(0.8); }
+        .play-overlay {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 40px; background: rgba(0,0,0,0.2);
+        }
+
+        #friends-panel {
+            position: fixed; inset: 0; background: var(--bg-color);
+            backdrop-filter: blur(30px); z-index: 2000; display: none;
+            flex-direction: column; padding: 25px; transform: scale(1.2); opacity: 0;
+            transition: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #friends-panel.active { display: flex; transform: scale(1); opacity: 1; }
+
+        .friend-card {
+            display: flex; align-items: center; gap: 15px; padding: 18px;
+            background: var(--msg-bg); border-radius: 25px; margin-bottom: 12px;
+            border: 1px solid rgba(150,150,150,0.1); transition: 0.3s;
+        }
+
+        .msg-card {
+            background: var(--msg-bg); backdrop-filter: blur(10px);
+            margin: 15px; padding: 20px; border-radius: 25px 25px 0 25px;
+            border-right: 6px solid var(--royal); 
+            box-shadow: 0 8px 25px rgba(0,123,255,0.05);
+            animation: bubbleShow 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @keyframes bubbleShow { from { opacity: 0; transform: scale(0.5) translateY(40px); } }
+
+        .nav-bar {
+            position: fixed; bottom: 25px; left: 5%; width: 90%;
+            background: var(--glass); backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; padding: 18px;
+            border-radius: 30px; border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 15px 35px rgba(0,210,255,0.25); z-index: 1001;
+        }
+        .nav-item { cursor: pointer; transition: 0.3s; font-weight: 900; color: var(--text-color); opacity: 0.7; }
+        .nav-item:hover { color: var(--royal); transform: translateY(-5px); opacity: 1; }
+    </style>
+</head>
+<body class="show-body" data-theme="light">
+
+    <canvas id="energy-bg"></canvas>
+
+    <div class="header">
+        <div style="display:flex; gap:10px;">
+            <button class="glass-btn" style="color:#ff4757" onclick="exitPage()">خروج 🚪</button>
+            <button class="glass-btn" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
+        </div>
+        <div class="logo-text">كيريرو PRO ⚡</div>
+    </div>
+
+    <div id="friends-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+            <h2 style="margin:0; color:var(--royal); font-size: 24px;">قائمة الأصدقاء 👥</h2>
+            <button class="glass-btn" onclick="toggleFriends()">إغلاق ×</button>
+        </div>
+        <input type="tel" class="glass-btn" id="searchPhone" placeholder="ابحث برقم الهاتف..." style="width:100%; text-align:right; margin-bottom:20px; background:var(--msg-bg); color:var(--text-color);">
+        <div id="friendsList" style="flex:1; overflow-y:auto;">
+            <div class="friend-card">
+                <img src="https://i.pravatar.cc/150?u=dev" style="width:55px; height:55px; border-radius:50%; border:2px solid var(--neon);">
+                <div style="flex:1;">
+                    <b style="font-size:17px;">المبرمج عبدالرحمن</b>
+                    <small style="color:var(--royal); display:block;">متصل الآن 🟢</small>
+                </div>
+                <button class="glass-btn" onclick="alert('تم إرسال طلب الصداقة ✅')">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-box">
+        <textarea id="msgInput" rows="3" placeholder="اكتب رسالة أو ضع رابط فيديو..."></textarea>
+        <div id="imgPreviewContainer" class="image-preview-container">
+            <img id="imgPreview" src="">
+        </div>
+        <div class="action-row">
+            <button class="glass-btn" onclick="document.getElementById('fileInput').click()">🖼️ إضافة صورة</button>
+            <input type="file" id="fileInput" hidden accept="image/*" onchange="handleImage(this)">
+            <button class="send-btn" onclick="sendMsg()">بث النبضة ⚡</button>
+        </div>
+    </div>
+
+    <div id="chatFeed"></div>
+
+    <div class="nav-bar">
+        <div class="nav-item" onclick="location.reload()">🏠 عام</div>
+        <div class="nav-item" onclick="toggleFriends()">👥 أصدقاء</div>
+        <div class="nav-item" onclick="alert('قريباً: غرف الدردشة السرية 🔐')">💬 خاص</div>
+    </div>
+
+    <script>
+        const scriptURL = "https://script.google.com/macros/s/AKfycbyp38nZzjJmqN5KrGmsLBlgFDtAQf-YznCePSRv8il3vUhxRwaEDnPsfeyhGfV5da9YCA/exec";
+        const myName = localStorage.getItem('userName') || "عضو متفاعل";
+
+        window.onload = () => {
+            // استعادة الثيم المفضل
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeBtn').innerText = savedTheme === 'light' ? '🌙 ليلي' : '☀️ نهاري';
+
+            setTimeout(() => document.body.classList.add('show-body'), 100);
+            startEnergyBg();
+            loadMsgs();
+            setInterval(loadMsgs, 5000);
+        };
+
+        // تبديل الوضع
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeBtn').innerText = newTheme === 'light' ? '🌙 ليلي' : '☀️ نهاري';
+        }
+
+        function toggleFriends() {
+            const panel = document.getElementById('friends-panel');
+            panel.classList.toggle('active');
+            if (panel.classList.contains('active')) {
+                panel.style.display = 'flex';
+                setTimeout(() => { panel.style.opacity = '1'; panel.style.transform = 'scale(1)'; }, 10);
+            } else {
+                panel.style.opacity = '0'; panel.style.transform = 'scale(1.2)';
+                setTimeout(() => panel.style.display = 'none', 500);
+            }
+        }
+
+        function handleImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('imgPreview').src = e.target.result;
+                    document.getElementById('imgPreviewContainer').style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function getYoutubeID(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        async function sendMsg() {
+            const text = document.getElementById('msgInput').value;
+            if(!text) return;
+            const btn = document.querySelector('.send-btn');
+            btn.innerText = "جاري البث... 📡";
+            btn.disabled = true;
+
+            try {
+                await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({ sender: myName, text: text })
+                });
+                document.getElementById('msgInput').value = "";
+                document.getElementById('imgPreviewContainer').style.display = 'none';
+                loadMsgs();
+            } catch(e) { console.log(e); }
+            
+            btn.innerText = "بث النبضة ⚡";
+            btn.disabled = false;
+        }
+
+        async function loadMsgs() {
+            try {
+                const res = await fetch(scriptURL + "?nocache=" + Date.now());
+                const data = await res.json();
+                const feed = document.getElementById('chatFeed');
+                let html = "";
+                
+                data.reverse().forEach((m, i) => {
+                    let messageBody = m.text;
+                    const ytID = getYoutubeID(m.text);
+                    
+                    let videoHtml = "";
+                    if(ytID) {
+                        // تعديل الفيديو ليفتح في صفحة خارجية
+                        videoHtml = `
+                            <a href="https://www.youtube.com/watch?v=${ytID}" target="_blank" class="video-external-btn">
+                                <img src="https://img.youtube.com/vi/${ytID}/mqdefault.jpg" class="video-thumbnail">
+                                <div class="play-overlay">▶️</div>
+                                <div style="position:absolute; bottom:0; width:100%; background:rgba(0,0,0,0.6); color:white; font-size:12px; padding:5px; text-align:center;">مشاهدة على يوتيوب ↗️</div>
+                            </a>`;
+                    }
+
+                    html += `
+                        <div class="msg-card" style="animation-delay: ${i * 0.1}s">
+                            <b style="color:var(--royal); font-size:15px; display:block; margin-bottom:5px;">👤 ${m.sender}</b>
+                            <div style="color:var(--text-color); font-weight:600; line-height:1.6; word-wrap: break-word;">${messageBody}</div>
+                            ${videoHtml}
+                            <div style="text-align:left; font-size:10px; color:#aaa; margin-top:10px;">تم البث بنجاح ✅</div>
+                        </div>
+                    `;
+                });
+                feed.innerHTML = html;
+            } catch(e) {}
+        }
+
+        function exitPage() {
+            document.body.style.opacity = "0";
+            document.body.style.transform = "scale(1.2) translateY(-50px)";
+            setTimeout(() => { location.href = "home.html"; }, 600);
+        }
+
+        function startEnergyBg() {
+            const canvas = document.getElementById('energy-bg');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let dots = [];
+            for(let i=0; i<40; i++) dots.push({
+                x: Math.random()*canvas.width, 
+                y: Math.random()*canvas.height, 
+                r: Math.random()*2 + 1, 
+                v: Math.random()*0.4 + 0.1,
+                o: Math.random()
+            });
+            function animate() {
+                ctx.clearRect(0,0,canvas.width, canvas.height);
+                const theme = document.body.getAttribute('data-theme');
+                dots.forEach(d => {
+                    d.y -= d.v; if(d.y < 0) d.y = canvas.height;
+                    ctx.beginPath();
+                    // تغيير لون النقاط حسب الثيم
+                    ctx.fillStyle = theme === 'light' ? `rgba(0, 210, 255, ${d.o})` : `rgba(0, 243, 255, ${d.o})`;
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI*2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>

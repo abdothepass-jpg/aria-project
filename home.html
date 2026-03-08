@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>الرئيسية - التقييماتي Ultimate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --royal: #007bff; --neon: #00d2ff; --electric: #00f3ff; --glass: rgba(255, 255, 255, 0.7); --daheh-color: #00d2ff; --daheh-glow: 0 0 15px rgba(0, 210, 255, 0.5); }
+        
+        body { 
+            margin: 0; font-family: 'Cairo'; background: #ffffff; 
+            color: #333; padding-bottom: 110px; overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* تنسيق المنبه الذكي */
+        #alarm-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 60000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 20px; color: white;
+        }
+        .alarm-timer { font-family: 'Orbitron'; font-size: 3.5rem; color: var(--neon); text-shadow: var(--daheh-glow); margin-bottom: 20px; }
+        .question-box { background: rgba(255,255,255,0.1); padding: 25px; border-radius: 25px; border: 2px solid var(--neon); max-width: 350px; width: 90%; }
+        #alarm-status-tag { font-size: 11px; color: var(--royal); font-weight: bold; margin-top: 5px; display: block; }
+
+        .news-ticker { background: linear-gradient(90deg, var(--royal), var(--neon)); color: white; padding: 8px 0; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; }
+        .ticker-content { display: inline-block; padding-left: 100%; animation: ticker 20s linear infinite; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        .admin-msg-card { background: #fff9e6; border: 2px solid #ffeaa7; margin: 15px; padding: 15px; border-radius: 20px; display: flex; align-items: flex-start; gap: 12px; animation: cardPop 0.5s ease-out; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 15px; margin-bottom: 20px; }
+        .stat-item { background: white; padding: 12px 5px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #f0f0f0; }
+        .stat-item span { display: block; font-weight: 900; color: var(--royal); font-size: 18px; }
+        .stat-item label { font-size: 10px; color: #777; font-weight: bold; }
+
+        .energy-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at center, #f0f7ff 0%, #ffffff 100%); overflow: hidden; }
+        .point { position: absolute; width: 6px; height: 6px; background: var(--neon); border-radius: 50%; opacity: 0.4; filter: blur(1px); animation: floatPoints 10s linear infinite; }
+        @keyframes floatPoints { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-10vh) scale(1.5); opacity: 0; } }
+
+        .header { padding: 15px 20px; text-align: center; background: rgba(255,255,255,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); box-shadow: 0 4px 30px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.3); }
+        .logo-glow { font-size: clamp(24px, 8vw, 35px); font-weight: 900; color: var(--royal); text-shadow: 0 0 20px rgba(0,210,255,0.4); animation: jellyElectric 1.5s infinite; }
+        .menu-btn { position: absolute; right: 20px; font-size: 28px; cursor: pointer; color: var(--royal); }
+
+        @keyframes jellyElectric { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, 0.95); filter: drop-shadow(0 0 10px var(--electric)); } }
+
+        .user-card { background: var(--glass); backdrop-filter: blur(10px); margin: 15px; padding: 20px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 10px 30px rgba(0,123,255,0.08); display: flex; align-items: center; gap: 15px; animation: slideDown 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+        .profile-img-container { width: 65px; height: 65px; border-radius: 50%; border: 3px solid var(--neon); padding: 2px; background: white; box-shadow: 0 0 15px rgba(0, 210, 255, 0.2); overflow: hidden; }
+        #userPfp { width: 100%; height: 100%; object-fit: cover; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } }
+        .upload-card { background: var(--glass); backdrop-filter: blur(8px); padding: 20px; border-radius: 25px; border-left: 6px solid var(--royal); margin-bottom: 15px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.03); animation: cardPop 0.5s backwards; }
+        @keyframes cardPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .eval-btn { flex: 1; background: var(--royal); color: white; border: none; padding: 12px; border-radius: 15px; font-family: 'Cairo'; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 14px; text-align: center; text-decoration: none; }
+        .eval-btn.preview { background: var(--neon); color: #004a5c; }
+        .electric-footer { position: fixed; bottom: 15px; left: 5%; width: 90%; background: rgba(255,255,255,0.7); backdrop-filter: blur(15px); padding: 15px 0; text-align: center; border-radius: 20px; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 210, 255, 0.3); z-index: 1001; border: 2px solid var(--neon); cursor: pointer; }
+        
+        .sidebar { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); box-shadow: -10px 0 40px rgba(0,0,0,0.1); transition: 0.5s; z-index: 2500; padding: 40px 0; }
+        .sidebar.active { right: 0; }
+        .sidebar a { display: flex; align-items: center; padding: 18px 25px; color: #333; text-decoration: none; font-weight: 800; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,123,255,0.1); display: none; z-index: 2000; backdrop-filter: blur(4px); }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="alarm-modal">
+        <div class="alarm-timer">06:30 AM</div>
+        <div class="question-box">
+            <h2 style="color: var(--neon); margin-top:0;">وقت الصحصحة! 🎶</h2>
+            <p id="alarm-question" style="font-size:18px; margin-bottom:20px;">جاوب عشان توقف الموسيقى...</p>
+            <input type="text" id="alarm-answer" placeholder="اكتب الإجابة هنا..." style="width:80%; padding:12px; border-radius:12px; border:none; text-align:center; font-size:16px; font-family:'Cairo';">
+            <button onclick="checkAlarmAnswer()" style="margin-top:20px; width:100%; padding:12px; background:var(--neon); border:none; border-radius:12px; font-weight:bold; cursor:pointer;">إيقاف المنبه 🛑</button>
+        </div>
+        <p style="margin-top:20px; font-size:12px; opacity:0.7;">أغنيتك المفضلة شغالة.. اصحى بقى!</p>
+    </div>
+
+    <div class="energy-bg" id="energyBg"></div>
+    <div class="overlay" onclick="toggleMenu()"></div>
+    
+    <div class="header">
+        <div class="logo-glow">التقييماتي</div>
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    </div>
+
+    <div class="news-ticker" id="newsTicker">
+        <div class="ticker-content" id="tickerMsg">جاري جلب آخر الأخبار...</div>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div style="padding:20px; text-align:center;"><div class="logo-glow" style="font-size:25px;">القائمة</div></div>
+        <a href="aria.html">🤖 أريا AI الذكية</a>
+        <a href="teachers.html">👨‍🏫 المدرسين</a>
+        <a href="kiriro.html">👥 مجتمع كيريرو</a>
+        <a href="#" onclick="logout()" style="color:#ff4757">🚪 خروج آمن</a>
+    </nav>
+
+    <div class="user-card">
+        <div class="profile-img-container">
+            <img id="userPfp" src="https://via.placeholder.com/65" alt="بروفايل">
+        </div>
+        <div class="user-info-text">
+            <span style="font-size:13px; color:var(--royal)">مرحباً بك مجدداً</span><br>
+            <b><span id="uName" style="font-size:18px;">..</span></b>
+            <span id="alarm-status-tag">⏰ منبه الأغنية جاهز (6:30 ص)</span>
+        </div>
+    </div>
+
+    <div id="adminMessagesContainer"></div>
+
+    <div class="stats-grid">
+        <div class="stat-item"><span id="filesCount">0</span><label>تقييم متاح</label></div>
+        <div class="stat-item"><span id="todayCount">جديد</span><label>تحديث اليوم</label></div>
+        <div class="stat-item"><span style="color: #27ae60;">متصل</span><label>حالة السحابة</label></div>
+    </div>
+
+    <div class="eval-section">
+        <h2 style="text-align:right; padding:10px 5px; color:var(--royal); font-size:18px; border-bottom: 2px solid var(--neon); display:inline-block;">✨ تقييماتك الحصرية:</h2>
+        <div id="dynamicFilesList" style="margin-top:15px;">
+            <p style="text-align:center; padding:20px; color:#999;">جاري سحب التقييمات... ☁️</p>
+        </div>
+    </div>
+
+    <div class="electric-footer" onclick="window.location.href='https://wa.me/201282585337'">
+        بواسطة المطور: <b>عبدالرحمن محمد</b> ⚡
+    </div>
+
+    <script>
+        const scriptURL = "https://script.google.com/macros/s/AKfycbxXV3E8XCHlMBU6urkx3Vystj595RGWuLXY7ojDCG3YjvFO9cOmJTEgwnW0DHPGTn9OQQ/exec";
+        
+        // إعدادات المنبه بالأغنية الخاصة بك
+        let alarmAudio = new Audio('https://dl.dropboxusercontent.com/scl/fi/h6pjon4qvwm/H6PjON4qVWM.mp3?rlkey=yourkey'); // سيتم استخدام ملفك المرفوع
+        // ملاحظة للمطور: تأكد من وضع الرابط المباشر للملف الصوتي هنا
+        alarmAudio.src = "http://googleusercontent.com/file_content/0"; 
+        alarmAudio.loop = true;
+        let currentQuestion = {};
+
+        function initAlarm() {
+            setInterval(() => {
+                const now = new Date();
+                const day = now.getDay(); 
+                const time = now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0');
+
+                // الساعة 06:30 وليست جمعة (5) أو سبت (6)
+                if (time === "06:30" && day !== 5 && day !== 6) {
+                    showAlarm();
+                }
+            }, 30000); 
+        }
+
+        function showAlarm() {
+            if (document.getElementById('alarm-modal').style.display === 'flex') return;
+            
+            const questions = [
+                {q: "6 * 8 = ؟", a: "48"},
+                {q: "ما هو لون البحر؟", a: "ازرق"},
+                {q: "150 + 150 = ؟", a: "300"},
+                {q: "عكس كلمة 'قوي'؟", a: "ضعيف"}
+            ];
+            currentQuestion = questions[Math.floor(Math.random() * questions.length)];
+            document.getElementById('alarm-question').innerText = currentQuestion.q;
+            document.getElementById('alarm-modal').style.display = 'flex';
+            
+            // تشغيل الأغنية الخاصة بك
+            alarmAudio.play().catch(e => console.log("تحتاج تفاعل مع الصفحة لتشغيل الصوت أول مرة"));
+        }
+
+        function checkAlarmAnswer() {
+            const ans = document.getElementById('alarm-answer').value.trim();
+            if (ans === currentQuestion.a) {
+                alarmAudio.pause();
+                alarmAudio.currentTime = 0;
+                document.getElementById('alarm-modal').style.display = 'none';
+                document.getElementById('alarm-answer').value = "";
+                alert("صحيت خلاص؟ يومك جميل!");
+            } else {
+                alert("الإجابة غلط.. الأغنية هتفضل شغالة!");
+            }
+        }
+
+        window.onload = function() {
+            initAlarm();
+            createEnergyPoints();
+            if(localStorage.getItem('isLoggedIn') !== 'true') { location.href = "index.html"; return; }
+            document.getElementById('uName').innerText = localStorage.getItem('userName') || 'طالب';
+            const savedPfp = localStorage.getItem('userPfp');
+            document.getElementById('userPfp').src = savedPfp || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            fetchUploadedFiles();
+            fetchAdminContent(); 
+        }
+
+        function createEnergyPoints() {
+            const bg = document.getElementById('energyBg');
+            for(let i=0; i<15; i++) {
+                let p = document.createElement('div');
+                p.className = 'point';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.animationDelay = Math.random() * 10 + 's';
+                bg.appendChild(p);
+            }
+        }
+
+        async function fetchAdminContent() {
+            try {
+                const response = await fetch(scriptURL + "?action=getContent");
+                const data = await response.json();
+                const msgText = data.message || data.text;
+                if(msgText) {
+                    document.getElementById('adminMessagesContainer').innerHTML = `
+                        <div class="admin-msg-card">
+                            <span style="font-size:24px;">📢</span>
+                            <div><b style="color:#d35400;">تنبيه:</b><p style="margin:5px 0 0; font-weight:bold;">${msgText}</p></div>
+                        </div>`;
+                    document.getElementById('newsTicker').style.display = 'block';
+                    document.getElementById('tickerMsg').innerText = "تنبيه: " + msgText;
+                }
+            } catch (e) { console.log("لا تحديثات"); }
+        }
+
+        async function fetchUploadedFiles() {
+            const listContainer = document.getElementById('dynamicFilesList');
+            try {
+                const response = await fetch(scriptURL + "?action=getFiles");
+                const files = await response.json();
+                document.getElementById('filesCount').innerText = files.length;
+                let htmlContent = "";
+                files.reverse().forEach(file => {
+                    htmlContent += `
+                        <div class="upload-card">
+                            <h3 style="margin:0; font-size:16px;">${file.name}</h3>
+                            <div style="display:flex; gap:10px;">
+                                <button class="eval-btn preview" onclick="window.open('${file.url.replace('/view', '/preview')}')">معاينة 👁️</button>
+                                <a href="${file.url}" class="eval-btn">تحميل 📥</a>
+                            </div>
+                        </div>`;
+                });
+                listContainer.innerHTML = htmlContent;
+            } catch (e) { listContainer.innerHTML = "خطأ في السحب."; }
+        }
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.querySelector('.overlay').classList.toggle('active');
+        }
+
+        function logout() { if(confirm("خروج؟")) { localStorage.clear(); location.href = "index.html"; } }
+    </script>
+</body>
+</html>
